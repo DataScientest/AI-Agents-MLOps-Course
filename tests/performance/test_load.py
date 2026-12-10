@@ -15,7 +15,7 @@ import statistics
 from typing import List, Dict
 
 # Load test configuration
-# Note: These values are conservative for GROQ free tier (500k tokens/day limit)
+# Note: These values are conservative for GROQ free tier (about 200,000 tokens per day per model)
 # Increase for production environments with higher rate limits
 CONCURRENT_USERS = 3   # Simulated concurrent users (low to avoid rate limits)
 TOTAL_REQUESTS = 10    # Total requests to execute
@@ -53,7 +53,7 @@ def test_load_performance(service_urls, sample_alert):
     
     Success criteria:
     - p95 latency < 120s
-    - Error rate < 1%
+    - Error rate <= 10%
     - All requests complete successfully
     """
     gateway_url = service_urls["gateway"]

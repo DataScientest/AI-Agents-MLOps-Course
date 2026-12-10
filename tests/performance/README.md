@@ -14,10 +14,10 @@ This directory contains performance and load testing for the AIOps Agent system.
 - System stability under expected traffic
 
 **Configuration**:
-- 10 concurrent users
-- 50 total requests
+- 3 concurrent users
+- 10 total requests
 - Expected p95 latency: < 120s
-- Max error rate: 1%
+- Max error rate: 10%
 
 **Run**:
 ```bash
@@ -94,7 +94,7 @@ pytest tests/performance/ -v -m slow
 
 **What to look for**:
 - ✅ p95 latency < 120s
-- ✅ Error rate < 1%
+- ✅ Error rate <= 10%
 - ✅ Throughput meets requirements
 
 ### Stress Test Output

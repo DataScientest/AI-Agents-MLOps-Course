@@ -30,6 +30,18 @@ def get_prometheus_breaker(agent_url):
     data = cb_resp.json()
     return data["breakers"]["prometheus"], data.get("critical_service_unavailable", False)
 
+# Alert that explicitly asks for Prometheus: with a generic CPU alert, the LLM often
+# concludes from SystemMetrics alone and the Prometheus circuit never opens.
+PROMETHEUS_ALERT = {
+    "alerts": [{
+        "labels": {"alertname": "HighLoadAverage", "service": "news-classifier", "severity": "critical"},
+        "annotations": {
+            "summary": "Load average is abnormally high",
+            "description": "Query Prometheus (node_load1, node_load5) to confirm the trend before any conclusion.",
+        },
+    }]
+}
+
 def test_circuit_breaker_prometheus_failure(service_urls, sample_alert):
     """
     Validate circuit breaker opens when Prometheus tool service fails.
@@ -80,7 +92,7 @@ def test_circuit_breaker_prometheus_failure(service_urls, sample_alert):
             print(f"  Failure trigger {i+1}...")
             trigger = threading.Thread(
                 target=post_ignoring_errors,
-                args=(f"{gateway_url}/diagnose_alert", sample_alert),
+                args=(f"{gateway_url}/diagnose_alert", PROMETHEUS_ALERT),
                 daemon=True,
             )
             trigger.start()
